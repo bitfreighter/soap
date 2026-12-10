@@ -124,8 +124,9 @@ make_response({ok, StatusCode, Headers, Body, Cowboy_req},
   Cowboy_req3 = cowboy_req:set_resp_body(Body, Cowboy_req2),
   Version_module:respond(Cowboy_req3, Env, Handler, StatusCode).
 
+%% Cowboy needs binary header names; since 2.22 it answers 500 to anything else.
 set_headers(Headers, Cowboy_req) ->
   lists:foldl(fun({Name, Value}, R) ->
-                  cowboy_req:set_resp_header(Name, Value, R)
+                  cowboy_req:set_resp_header(iolist_to_binary(Name), Value, R)
               end,
               Cowboy_req, Headers).
